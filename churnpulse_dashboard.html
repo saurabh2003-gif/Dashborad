@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ChurnPulse · Retention Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════════════════
+   DESIGN SYSTEM — White + Orange + Black editorial BI theme
+   Tone: Bold editorial meets precision analytics
+   Differentiator: Orange slash accents, asymmetric hero band,
+   large typographic KPIs, newspaper-column grid
+══════════════════════════════════════════════════════════ */
+:root {
+  --white:   #ffffff;
+  --snow:    #fafafa;
+  --cream:   #f5f2ee;
+  --silk:    #ede9e3;
+  --smoke:   #e8e3dc;
+  --bone:    #d4cdc4;
+
+  --black:   #0a0a0a;
+  --ink:     #111111;
+  --ink2:    #1a1a1a;
+  --ink3:    #252525;
+  --ink4:    #333333;
+  --charcoal:#4a4a4a;
+  --ash:     #6b6b6b;
+
+  --orange:  #f5620f;
+  --orange2: #ff7a2f;
+  --orange3: #ff9550;
+  --orangeL: #fff0e8;
+  --orangeM: rgba(245,98,15,.15);
+
+  --red:     #d93025;
+  --redL:    #fde8e6;
+  --green:   #1a7a4a;
+  --greenL:  #e6f5ec;
+  --amber:   #c8790a;
+  --amberL:  #fdf3e0;
+
+  --border:  #e2ddd6;
+  --borderD: #ccc5bb;
+  --shadow:  0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.05);
+  --shadowM: 0 4px 12px rgba(0,0,0,.1), 0 12px 32px rgba(0,0,0,.08);
+  --shadowH: 0 8px 24px rgba(0,0,0,.14), 0 24px 48px rgba(0,0,0,.1);
+
+  --r: 4px;
+  --rr: 8px;
+  --rrr: 12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 15px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--snow);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 0; }
+
+/* ── LOADING ── */
+.loading {
+  position: fixed; inset: 0; background: var(--black);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 20px; z-index: 9999;
+  transition: opacity .5s .1s;
+}
+.loading.gone { opacity: 0; pointer-events: none; }
+.load-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px; color: var(--white); letter-spacing: .05em;
+}
+.load-logo span { color: var(--orange); }
+.load-bar-wrap {
+  width: 180px; height: 2px; background: rgba(255,255,255,.12);
+}
+.load-bar {
+  height: 100%; background: var(--orange);
+  animation: loadBar 1.2s ease forwards;
+}
+@keyframes loadBar { from { width: 0; } to { width: 100%; } }
+.load-sub { font-size: 11px; color: rgba(255,255,255,.3); letter-spacing: .12em; text-transform: uppercase; }
+
+/* ══════════════════════════════════════════════════════════
+   SHELL
+══════════════════════════════════════════════════════════ */
+.shell { display: flex; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 200px; min-width: 200px;
+  background: var(--black);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  z-index: 100; flex-shrink: 0;
+}
+.sb-top {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.sb-wordmark {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px; letter-spacing: .06em; color: var(--white); line-height: 1;
+}
+.sb-wordmark span { color: var(--orange); }
+.sb-tagline {
+  font-size: 9px; color: rgba(255,255,255,.25);
+  text-transform: uppercase; letter-spacing: .14em;
+  margin-top: 4px; font-weight: 500;
+}
+.sb-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--orange); color: var(--white);
+  font-size: 9px; font-weight: 700; padding: 3px 8px;
+  border-radius: 2px; margin-top: 10px;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+
+.sb-group {
+  padding: 14px 14px 4px;
+  font-size: 8.5px; font-weight: 700; color: rgba(255,255,255,.2);
+  text-transform: uppercase; letter-spacing: .16em;
+}
+.sb-link {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 18px; font-size: 12px;
+  color: rgba(255,255,255,.4); cursor: pointer;
+  border-left: 2px solid transparent; margin: 1px 0;
+  transition: all .15s;
+}
+.sb-link:hover { color: rgba(255,255,255,.8); background: rgba(255,255,255,.04); }
+.sb-link.on {
+  color: var(--white); background: rgba(245,98,15,.18);
+  border-left-color: var(--orange); font-weight: 500;
+}
+.sb-link .ic { font-size: 13px; width: 15px; text-align: center; flex-shrink: 0; }
+
+.sb-stat-block {
+  margin-top: auto;
+  padding: 16px 18px;
+  border-top: 1px solid rgba(255,255,255,.06);
+}
+.sb-stat {
+  margin-bottom: 12px;
+}
+.sb-stat .num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px; color: var(--white); letter-spacing: .03em; line-height: 1;
+}
+.sb-stat .num span { color: var(--orange); }
+.sb-stat .lbl { font-size: 9px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: .1em; margin-top: 1px; }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ── HERO HEADER ── */
+.hero {
+  background: var(--black);
+  padding: 0;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 80px,
+      rgba(255,255,255,.018) 80px,
+      rgba(255,255,255,.018) 81px
+    );
+}
+.hero::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--orange), var(--orange2), var(--orange3), var(--orange));
+}
+.hero-inner {
+  position: relative; z-index: 1;
+  display: flex; align-items: stretch; min-height: 110px;
+}
+.hero-main {
+  flex: 1; padding: 24px 28px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.hero-eyebrow {
+  font-size: 9px; font-weight: 700; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--orange);
+  margin-bottom: 6px;
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 36px; color: var(--white);
+  letter-spacing: .04em; line-height: 1; margin-bottom: 6px;
+}
+.hero-sub { font-size: 12px; color: rgba(255,255,255,.4); font-weight: 300; }
+.hero-chips {
+  display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.hero-chip {
+  font-size: 10px; font-weight: 600; padding: 3px 10px;
+  border: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.5);
+  border-radius: 2px; letter-spacing: .06em;
+}
+.hero-chip.hot {
+  background: rgba(245,98,15,.2); border-color: rgba(245,98,15,.4);
+  color: var(--orange3);
+}
+.hero-chip.safe {
+  background: rgba(26,122,74,.15); border-color: rgba(26,122,74,.3);
+  color: #4ade80;
+}
+
+.hero-stat-bar {
+  display: flex; align-items: stretch;
+  border-left: 1px solid rgba(255,255,255,.06);
+}
+.hero-stat {
+  padding: 20px 24px;
+  border-right: 1px solid rgba(255,255,255,.06);
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  min-width: 110px;
+}
+.hero-stat .hval {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 34px; letter-spacing: .02em; line-height: 1;
+}
+.hero-stat .hlbl {
+  font-size: 8.5px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .12em; color: rgba(255,255,255,.3); margin-top: 3px;
+  text-align: center;
+}
+
+/* ── CONTENT AREA ── */
+.content { padding: 24px 28px; flex: 1; background: var(--snow); }
+
+/* ── FILTERS ── */
+.filter-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--rr); padding: 12px 16px; margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.fg { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 130px; }
+.fl {
+  font-size: 9px; font-weight: 700; color: var(--ash);
+  text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
+}
+.fsel {
+  flex: 1; background: var(--snow); border: 1px solid var(--border);
+  color: var(--ink); border-radius: var(--r); padding: 7px 10px;
+  font-size: 12px; cursor: pointer; outline: none;
+  transition: border-color .18s; font-family: 'DM Sans', sans-serif;
+}
+.fsel:focus { border-color: var(--orange); box-shadow: 0 0 0 2px var(--orangeM); }
+.btn-reset {
+  background: var(--orange); color: var(--white);
+  border: none; border-radius: var(--r);
+  padding: 7px 16px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  transition: all .18s; white-space: nowrap; font-family: 'DM Sans', sans-serif;
+  letter-spacing: .04em;
+}
+.btn-reset:hover { background: var(--orange2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,98,15,.35); }
+.fmeta { font-size: 11px; color: var(--ash); white-space: nowrap; font-style: italic; }
+
+/* ══════════════════════════════════════════════════════════
+   KPI STRIP — big typographic numbers
+══════════════════════════════════════════════════════════ */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 0; margin-bottom: 24px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--rr); overflow: hidden; box-shadow: var(--shadow);
+}
+.kpi-cell {
+  padding: 20px 22px;
+  border-right: 1px solid var(--border);
+  position: relative; overflow: hidden;
+  transition: background .2s;
+}
+.kpi-cell:last-child { border-right: none; }
+.kpi-cell:hover { background: var(--cream); }
+.kpi-cell::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+  background: var(--kline, var(--border));
+  transition: transform .3s;
+  transform-origin: left;
+}
+.kpi-cell:hover::before { transform: scaleX(1.05); }
+.kpi-icon-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.kpi-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; background: var(--kbg, var(--orangeL));
+}
+.kpi-delta {
+  font-size: 10px; font-weight: 700; padding: 2px 6px;
+  border-radius: 2px; letter-spacing: .04em;
+}
+.kpi-delta.bad  { background: var(--redL);   color: var(--red);   }
+.kpi-delta.good { background: var(--greenL); color: var(--green); }
+.kpi-delta.warn { background: var(--amberL); color: var(--amber); }
+.kpi-delta.neu  { background: var(--orangeL); color: var(--orange); }
+.kpi-lbl {
+  font-size: 9.5px; font-weight: 700; color: var(--ash);
+  text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px;
+}
+.kpi-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 34px; color: var(--kc, var(--ink));
+  letter-spacing: .02em; line-height: 1;
+}
+.kpi-sub { font-size: 10.5px; color: var(--ash); margin-top: 4px; }
+
+/* ══════════════════════════════════════════════════════════
+   SECTION HEADING
+══════════════════════════════════════════════════════════ */
+.sh {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 16px; margin-top: 8px;
+}
+.sh-label {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; letter-spacing: .08em; color: var(--ink);
+  white-space: nowrap;
+}
+.sh-line { flex: 1; height: 1px; background: var(--border); }
+.sh-badge {
+  font-size: 9px; font-weight: 700; padding: 3px 8px;
+  background: var(--orangeL); color: var(--orange);
+  border-radius: 2px; letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════
+   GRID LAYOUTS
+══════════════════════════════════════════════════════════ */
+.g2  { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.g12 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
+.g1  { margin-bottom: 16px; }
+.span2 { grid-column: span 2; }
+
+/* ══════════════════════════════════════════════════════════
+   CHART CARD
+══════════════════════════════════════════════════════════ */
+.cc {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--rr); padding: 20px 22px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column;
+  transition: box-shadow .2s, transform .2s;
+}
+.cc:hover { box-shadow: var(--shadowM); transform: translateY(-1px); }
+.cc-head {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.cc-title-wrap {}
+.cc-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px; letter-spacing: .05em; color: var(--ink);
+}
+.cc-sub { font-size: 11px; color: var(--ash); margin-top: 2px; font-style: italic; }
+.cc-badge {
+  font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 2px;
+  background: var(--cream); border: 1px solid var(--border);
+  color: var(--ash); white-space: nowrap; flex-shrink: 0;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.cc-body { position: relative; flex: 1; }
+.cc-body canvas { max-height: 260px !important; }
+.tall canvas { max-height: 310px !important; }
+.xtall canvas { max-height: 360px !important; }
+
+/* ══════════════════════════════════════════════════════════
+   ALERT BANNER
+══════════════════════════════════════════════════════════ */
+.alert-grid {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px;
+}
+.alert-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-left: 4px solid var(--ac, var(--orange));
+  border-radius: var(--r); padding: 14px 16px;
+  box-shadow: var(--shadow); transition: box-shadow .2s;
+}
+.alert-card:hover { box-shadow: var(--shadowM); }
+.ac-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 30px; color: var(--ac, var(--orange));
+  letter-spacing: .03em; line-height: 1;
+}
+.ac-lbl { font-size: 11px; font-weight: 600; color: var(--ink2); margin-top: 3px; }
+.ac-note { font-size: 10px; color: var(--ash); margin-top: 2px; font-style: italic; }
+
+/* ══════════════════════════════════════════════════════════
+   RISK METER PANEL
+══════════════════════════════════════════════════════════ */
+.risk-panel {
+  background: var(--black); border-radius: var(--rr);
+  padding: 22px; box-shadow: var(--shadowH);
+  display: flex; flex-direction: column;
+}
+.risk-panel-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px; color: var(--white); letter-spacing: .07em;
+  margin-bottom: 3px;
+}
+.risk-panel-sub { font-size: 10.5px; color: rgba(255,255,255,.3); margin-bottom: 18px; font-style: italic; }
+.risk-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.risk-label { font-size: 11px; color: rgba(255,255,255,.6); min-width: 140px; font-weight: 400; }
+.risk-track { flex: 1; height: 6px; background: rgba(255,255,255,.07); border-radius: 0; overflow: hidden; }
+.risk-fill { height: 100%; border-radius: 0; transition: width 1.2s ease; }
+.risk-pct { font-family: 'Bebas Neue', sans-serif; font-size: 16px; min-width: 44px; text-align: right; letter-spacing: .04em; }
+.risk-n { font-size: 10px; color: rgba(255,255,255,.25); min-width: 52px; text-align: right; }
+
+/* ══════════════════════════════════════════════════════════
+   INSIGHT TICKER
+══════════════════════════════════════════════════════════ */
+.ticker-wrap {
+  background: var(--orange); padding: 8px 0; overflow: hidden;
+  position: relative; margin-bottom: 24px;
+}
+.ticker-inner {
+  display: flex; gap: 60px; white-space: nowrap;
+  animation: ticker 28s linear infinite;
+}
+.ticker-inner:hover { animation-play-state: paused; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item {
+  font-size: 11px; font-weight: 700; color: var(--white);
+  letter-spacing: .06em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.5); flex-shrink: 0; }
+
+/* ══════════════════════════════════════════════════════════
+   SUMMARY INSIGHT CARDS
+══════════════════════════════════════════════════════════ */
+.insight-row {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px;
+}
+.ins-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--rr); overflow: hidden;
+  box-shadow: var(--shadow); transition: box-shadow .2s;
+}
+.ins-card:hover { box-shadow: var(--shadowM); }
+.ins-top {
+  background: var(--ic-bg, var(--black));
+  padding: 14px 16px;
+}
+.ins-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 42px; color: var(--white); letter-spacing: .02em; line-height: 1;
+}
+.ins-num span { color: var(--ic-acc, var(--orange)); }
+.ins-title { font-size: 10px; color: rgba(255,255,255,.4); text-transform: uppercase; letter-spacing: .12em; margin-top: 4px; font-weight: 600; }
+.ins-body { padding: 12px 16px; }
+.ins-finding { font-size: 12px; color: var(--ink2); line-height: 1.55; font-weight: 400; }
+.ins-action {
+  margin-top: 8px; font-size: 11px; color: var(--orange);
+  font-weight: 600; display: flex; align-items: flex-start; gap: 5px;
+}
+.ins-action::before { content: '→'; flex-shrink: 0; }
+
+/* ══════════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════════ */
+@media(max-width:1100px) {
+  .kpi-strip { grid-template-columns: repeat(3,1fr); }
+  .alert-grid { grid-template-columns: repeat(2,1fr); }
+  .g3, .insight-row { grid-template-columns: 1fr 1fr; }
+  .g21, .g12 { grid-template-columns: 1fr; }
+}
+@media(max-width:860px) {
+  .sidebar { display: none; }
+  .content { padding: 14px; }
+  .g2,.g3,.g21,.g12 { grid-template-columns: 1fr; }
+  .span2 { grid-column: span 1; }
+  .filter-bar { flex-direction: column; gap: 8px; }
+  .hero-stat-bar { display: none; }
+  .kpi-strip { grid-template-columns: 1fr 1fr; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ANIMATIONS
+══════════════════════════════════════════════════════════ */
+@keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+
+.kpi-cell { animation: slideUp .5s ease both; }
+.kpi-cell:nth-child(1){animation-delay:.06s}
+.kpi-cell:nth-child(2){animation-delay:.12s}
+.kpi-cell:nth-child(3){animation-delay:.18s}
+.kpi-cell:nth-child(4){animation-delay:.24s}
+.kpi-cell:nth-child(5){animation-delay:.30s}
+.alert-card { animation: slideUp .45s ease .2s both; }
+.cc { animation: slideUp .45s ease .28s both; }
+.risk-panel { animation: slideUp .45s ease .3s both; }
+.ins-card { animation: fadeIn .6s ease .25s both; }
+
+/* ── CHART AXES & GRID OVERRIDE ── */
+.cc .chartjs-render-monitor { border-radius: var(--r); }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="load-logo">Churn<span>Pulse</span></div>
+  <div class="load-bar-wrap"><div class="load-bar"></div></div>
+  <div class="load-sub">Compiling retention analytics</div>
+</div>
+
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-wordmark">Churn<span>Pulse</span></div>
+    <div class="sb-tagline">Retention Intelligence</div>
+    <div class="sb-pill">⚡ Live Analytics</div>
+  </div>
+
+  <div class="sb-group">Navigate</div>
+  <div class="sb-link on" onclick="scrollTo(0,0)"><span class="ic">◉</span>Overview</div>
+  <div class="sb-link" onclick="go('sec-seg')"><span class="ic">▦</span>Segmentation</div>
+  <div class="sb-link" onclick="go('sec-behavior')"><span class="ic">⟳</span>Behavior</div>
+  <div class="sb-link" onclick="go('sec-services')"><span class="ic">◈</span>Services</div>
+  <div class="sb-link" onclick="go('sec-revenue')"><span class="ic">$</span>Revenue Risk</div>
+
+  <div class="sb-group">Filters</div>
+  <div class="sb-link" id="sb-c"><span class="ic">▤</span><span id="sb-cv">All Contracts</span></div>
+  <div class="sb-link" id="sb-i"><span class="ic">◌</span><span id="sb-iv">All Internet</span></div>
+  <div class="sb-link" id="sb-p"><span class="ic">◈</span><span id="sb-pv">All Payments</span></div>
+
+  <div class="sb-stat-block">
+    <div class="sb-stat">
+      <div class="num"><span>7,043</span></div>
+      <div class="lbl">Total Customers</div>
+    </div>
+    <div class="sb-stat">
+      <div class="num" style="color:var(--orange)"><span>26.5%</span></div>
+      <div class="lbl">Baseline Churn</div>
+    </div>
+    <div class="sb-stat">
+      <div class="num"><span style="color:var(--orange)">$2.86M</span></div>
+      <div class="lbl">Revenue at Risk</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+  <!-- HERO HEADER -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-main">
+        <div class="hero-eyebrow">Customer Retention Intelligence</div>
+        <div class="hero-title">Churn Analysis Dashboard</div>
+        <div class="hero-sub">7,043 customers · Telecom Industry · Full segmentation analysis</div>
+        <div class="hero-chips">
+          <span class="hero-chip hot">⚠ 26.5% Churn</span>
+          <span class="hero-chip hot">$2.86M Revenue Lost</span>
+          <span class="hero-chip safe">✓ 73.5% Retained</span>
+          <span class="hero-chip">📊 16 Dimensions</span>
+        </div>
+      </div>
+      <div class="hero-stat-bar">
+        <div class="hero-stat">
+          <div class="hval" style="color:var(--orange)">1,869</div>
+          <div class="hlbl">Churned</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hval" style="color:#4ade80">5,174</div>
+          <div class="hlbl">Retained</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hval" style="color:var(--white)">$64.76</div>
+          <div class="hlbl">Avg Monthly</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hval" style="color:var(--white)">32.4</div>
+          <div class="hlbl">Avg Tenure Mo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker">
+      <span class="ticker-item"><span class="ticker-dot"></span>Month-to-month churn: 42.7%</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Fiber optic risk: 41.9%</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Electronic check: 45.3% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Senior citizens: 41.7% at risk</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>First-year customers: 47.7% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>No security add-on: 41.8% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Two-year contract: only 2.8% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>$2.86M lifetime value lost</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item"><span class="ticker-dot"></span>Month-to-month churn: 42.7%</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Fiber optic risk: 41.9%</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Electronic check: 45.3% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Senior citizens: 41.7% at risk</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>First-year customers: 47.7% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>No security add-on: 41.8% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>Two-year contract: only 2.8% churn</span>
+      <span class="ticker-item"><span class="ticker-dot"></span>$2.86M lifetime value lost</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- FILTERS -->
+    <div class="filter-bar">
+      <div class="fg"><span class="fl">Contract</span>
+        <select class="fsel" id="f-contract" onchange="applyFilters()"></select></div>
+      <div class="fg"><span class="fl">Internet</span>
+        <select class="fsel" id="f-internet" onchange="applyFilters()"></select></div>
+      <div class="fg"><span class="fl">Payment</span>
+        <select class="fsel" id="f-payment" onchange="applyFilters()"></select></div>
+      <div class="fg"><span class="fl">Citizen</span>
+        <select class="fsel" id="f-senior" onchange="applyFilters()"></select></div>
+      <div class="fg"><span class="fl">Partner</span>
+        <select class="fsel" id="f-partner" onchange="applyFilters()"></select></div>
+      <button class="btn-reset" onclick="resetFilters()">↺ RESET</button>
+      <span class="fmeta" id="fmeta"></span>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="kpi-strip">
+      <div class="kpi-cell" style="--kline:var(--orange);--kc:var(--orange);--kbg:var(--orangeL)">
+        <div class="kpi-icon-row">
+          <div class="kpi-icon">🚨</div>
+          <span class="kpi-delta bad" id="kd-rate">Critical</span>
+        </div>
+        <div class="kpi-lbl">Churn Rate</div>
+        <div class="kpi-num" id="kn-rate">—</div>
+        <div class="kpi-sub" id="ks-rate">—</div>
+      </div>
+      <div class="kpi-cell" style="--kline:var(--red);--kc:var(--red);--kbg:var(--redL)">
+        <div class="kpi-icon-row">
+          <div class="kpi-icon" style="background:var(--redL)">📉</div>
+          <span class="kpi-delta bad">Lost</span>
+        </div>
+        <div class="kpi-lbl">Churned</div>
+        <div class="kpi-num" id="kn-churned">—</div>
+        <div class="kpi-sub" id="ks-churned">—</div>
+      </div>
+      <div class="kpi-cell" style="--kline:var(--green);--kc:var(--green);--kbg:var(--greenL)">
+        <div class="kpi-icon-row">
+          <div class="kpi-icon" style="background:var(--greenL)">✅</div>
+          <span class="kpi-delta good">Active</span>
+        </div>
+        <div class="kpi-lbl">Retained</div>
+        <div class="kpi-num" id="kn-retained">—</div>
+        <div class="kpi-sub" id="ks-retained">—</div>
+      </div>
+      <div class="kpi-cell" style="--kline:var(--amber);--kc:var(--amber);--kbg:var(--amberL)">
+        <div class="kpi-icon-row">
+          <div class="kpi-icon" style="background:var(--amberL)">💵</div>
+          <span class="kpi-delta warn">Monthly</span>
+        </div>
+        <div class="kpi-lbl">Avg Monthly Charge</div>
+        <div class="kpi-num" id="kn-monthly">—</div>
+        <div class="kpi-sub">per customer</div>
+      </div>
+      <div class="kpi-cell" style="--kline:#6366f1;--kc:#4f46e5;--kbg:#eef2ff">
+        <div class="kpi-icon-row">
+          <div class="kpi-icon" style="background:#eef2ff">📅</div>
+          <span class="kpi-delta neu">Avg</span>
+        </div>
+        <div class="kpi-lbl">Tenure</div>
+        <div class="kpi-num" id="kn-tenure">—</div>
+        <div class="kpi-sub">months active</div>
+      </div>
+    </div>
+
+    <!-- ALERT CARDS -->
+    <div class="alert-grid">
+      <div class="alert-card" style="--ac:var(--orange)">
+        <div class="ac-val">54.6%</div>
+        <div class="ac-lbl">Highest Risk Segment</div>
+        <div class="ac-note">Month-to-month + Fiber optic combo</div>
+      </div>
+      <div class="alert-card" style="--ac:var(--red)">
+        <div class="ac-val">$2.86M</div>
+        <div class="ac-lbl">Revenue Lost to Churn</div>
+        <div class="ac-note">Total lifetime value of churned accounts</div>
+      </div>
+      <div class="alert-card" style="--ac:var(--green)">
+        <div class="ac-val">2.8%</div>
+        <div class="ac-lbl">Lowest Churn Rate</div>
+        <div class="ac-note">Two-year contract customers</div>
+      </div>
+      <div class="alert-card" style="--ac:var(--amber)">
+        <div class="ac-val">47.7%</div>
+        <div class="ac-lbl">First-Year Churn Rate</div>
+        <div class="ac-note">0–12 month customers most vulnerable</div>
+      </div>
+    </div>
+
+    <!-- INSIGHT CARDS -->
+    <div class="sh" id="sec-insights">
+      <div class="sh-label">Strategic Insights</div>
+      <div class="sh-line"></div>
+      <div class="sh-badge">AI Findings</div>
+    </div>
+    <div class="insight-row">
+      <div class="ins-card">
+        <div class="ins-top" style="--ic-bg:#111;--ic-acc:var(--orange)">
+          <div class="ins-num">15<span>×</span></div>
+          <div class="ins-title">Contract Risk Multiplier</div>
+        </div>
+        <div class="ins-body">
+          <div class="ins-finding">Month-to-month customers churn at 42.7% vs just 2.8% for two-year contracts — a 15× difference in retention.</div>
+          <div class="ins-action">Push upgrade incentives: offer 20% discount on annual contracts for at-risk monthly subscribers</div>
+        </div>
+      </div>
+      <div class="ins-card">
+        <div class="ins-top" style="--ic-bg:#1a0800;--ic-acc:var(--orange2)">
+          <div class="ins-num">45<span>%</span></div>
+          <div class="ins-title">Electronic Check Danger</div>
+        </div>
+        <div class="ins-body">
+          <div class="ins-finding">Electronic check users churn at 45.3% — nearly 3× higher than auto-pay customers (15.2–16.7%).</div>
+          <div class="ins-action">Auto-pay migration campaign: offer $5/month bill credit for switching to automatic payment methods</div>
+        </div>
+      </div>
+      <div class="ins-card">
+        <div class="ins-top" style="--ic-bg:#0a1a0d;--ic-acc:#4ade80">
+          <div class="ins-num">27<span>%↓</span></div>
+          <div class="ins-title">Security Add-On Saves Revenue</div>
+        </div>
+        <div class="ins-body">
+          <div class="ins-finding">Adding Online Security drops churn from 41.8% → 14.6%. Tech Support shows identical effect (41.6% → 15.2%).</div>
+          <div class="ins-action">Bundle security + tech support in onboarding. Target first 90-day customers with free trial offer</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEGMENT CHARTS -->
+    <div class="sh" id="sec-seg">
+      <div class="sh-label">Churn by Segment</div>
+      <div class="sh-line"></div>
+      <div class="sh-badge" id="seg-count-badge">All Customers</div>
+    </div>
+
+    <div class="g21">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Contract Type — Churn Rate</div>
+            <div class="cc-sub">Month-to-month is 15× riskier than two-year. The biggest single lever.</div>
+          </div>
+          <span class="cc-badge">Bar · Rate %</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-contract"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Churned vs Retained</div>
+            <div class="cc-sub">Overall composition</div>
+          </div>
+          <span class="cc-badge">Doughnut</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-donut"></canvas></div>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Internet Service</div>
+            <div class="cc-sub">Fiber optic = 41.9% churn</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-internet"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Payment Method</div>
+            <div class="cc-sub">Electronic check = highest risk</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-payment"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Senior vs Non-Senior</div>
+            <div class="cc-sub">Seniors churn at 41.7%</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-senior"></canvas></div>
+      </div>
+    </div>
+
+    <!-- BEHAVIORAL -->
+    <div class="sh" id="sec-behavior">
+      <div class="sh-label">Behavioral Analysis</div>
+      <div class="sh-line"></div>
+      <div class="sh-badge">Tenure & Charges</div>
+    </div>
+    <div class="g2">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Churn Rate by Tenure Band</div>
+            <div class="cc-sub">First 12 months = highest vulnerability at 47.7%</div>
+          </div>
+          <span class="cc-badge">Line · %</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-tenure-rate"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Churn Rate by Monthly Charge Tier</div>
+            <div class="cc-sub">$60–$90 tier = most vulnerable customers</div>
+          </div>
+          <span class="cc-badge">Bar · %</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-monthly-band"></canvas></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Tenure Distribution — Churned vs Retained</div>
+            <div class="cc-sub">Churn is overwhelmingly front-loaded in the first 6 months</div>
+          </div>
+          <span class="cc-badge">Stacked Bar</span>
+        </div>
+        <div class="cc-body tall"><canvas id="ch-tenure-dist"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Monthly Charges Distribution</div>
+            <div class="cc-sub">Churned customers cluster in $70–$100 monthly charge range</div>
+          </div>
+          <span class="cc-badge">Stacked Bar</span>
+        </div>
+        <div class="cc-body tall"><canvas id="ch-mc-dist"></canvas></div>
+      </div>
+    </div>
+
+    <!-- SERVICES -->
+    <div class="sh" id="sec-services">
+      <div class="sh-label">Service Subscription Impact</div>
+      <div class="sh-line"></div>
+      <div class="sh-badge">With vs Without</div>
+    </div>
+    <div class="g21">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Churn Rate: With vs Without Each Service</div>
+            <div class="cc-sub">Online Security & Tech Support are the two most impactful retention tools</div>
+          </div>
+          <span class="cc-badge">Grouped Bar</span>
+        </div>
+        <div class="cc-body tall"><canvas id="ch-services"></canvas></div>
+      </div>
+      <div class="risk-panel">
+        <div class="risk-panel-title">Risk Segment Ranking</div>
+        <div class="risk-panel-sub">Top 10 highest-churn customer segments</div>
+        <div id="risk-rows"></div>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Partner Impact</div>
+            <div class="cc-sub">Partners reduce churn by 40%</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-partner"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Dependents Impact</div>
+            <div class="cc-sub">Dependents = 15.5% vs 31.3%</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-dependents"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Paperless Billing</div>
+            <div class="cc-sub">Paperless = 2× churn vs paper</div>
+          </div>
+          <span class="cc-badge">Bar</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-paperless"></canvas></div>
+      </div>
+    </div>
+
+    <!-- REVENUE RISK -->
+    <div class="sh" id="sec-revenue">
+      <div class="sh-label">Revenue Risk Analysis</div>
+      <div class="sh-line"></div>
+      <div class="sh-badge">$2.86M at Stake</div>
+    </div>
+    <div class="g2">
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Revenue Lost by Contract Type</div>
+            <div class="cc-sub">Month-to-month churners = $1.93M lost — 67% of total churn loss</div>
+          </div>
+          <span class="cc-badge">Bar · $</span>
+        </div>
+        <div class="cc-body"><canvas id="ch-rev-risk"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="cc-head">
+          <div class="cc-title-wrap">
+            <div class="cc-title">Contract × Internet — Churn Matrix</div>
+            <div class="cc-sub">Month-to-month + Fiber optic = 54.6% — the most dangerous combination</div>
+          </div>
+          <span class="cc-badge">Grouped Bar</span>
+        </div>
+        <div class="cc-body tall"><canvas id="ch-contract-internet"></canvas></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /shell -->
+
+<script>
+const D = {"kpi": {"total_customers": 7043, "churned": 1869, "retained": 5174, "churn_rate": 26.54, "avg_monthly": 64.76, "avg_tenure": 32.4, "total_revenue": 16056169.0, "avg_total_charges": 2279.73, "churned_revenue_lost": 2862927.0}, "by_contract": [{"Contract": "Month-to-month", "total": 3875, "churned": 1655, "rate": 42.7}, {"Contract": "One year", "total": 1473, "churned": 166, "rate": 11.3}, {"Contract": "Two year", "total": 1695, "churned": 48, "rate": 2.8}], "by_payment": [{"PaymentMethod": "Bank transfer (automatic)", "total": 1544, "churned": 258, "rate": 16.7}, {"PaymentMethod": "Credit card (automatic)", "total": 1522, "churned": 232, "rate": 15.2}, {"PaymentMethod": "Electronic check", "total": 2365, "churned": 1071, "rate": 45.3}, {"PaymentMethod": "Mailed check", "total": 1612, "churned": 308, "rate": 19.1}], "by_internet": [{"InternetService": "DSL", "total": 2421, "churned": 459, "rate": 19.0}, {"InternetService": "Fiber optic", "total": 3096, "churned": 1297, "rate": 41.9}, {"InternetService": "No", "total": 1526, "churned": 113, "rate": 7.4}], "by_gender": [{"gender": "Female", "total": 3488, "churned": 939, "rate": 26.9}, {"gender": "Male", "total": 3555, "churned": 930, "rate": 26.2}], "by_senior": [{"SeniorCitizen": "Non-Senior", "total": 5901, "churned": 1393, "rate": 23.6}, {"SeniorCitizen": "Senior", "total": 1142, "churned": 476, "rate": 41.7}], "by_tenure": [{"TenureBand": "0-12 mo", "total": 2175, "churned": 1037, "rate": 47.7}, {"TenureBand": "13-24 mo", "total": 1024, "churned": 294, "rate": 28.7}, {"TenureBand": "25-48 mo", "total": 1594, "churned": 325, "rate": 20.4}, {"TenureBand": "49-72 mo", "total": 2239, "churned": 213, "rate": 9.5}], "by_monthly_band": [{"MonthlyBand": "<$30", "total": 1653, "churned": 162, "rate": 9.8}, {"MonthlyBand": "$30-60", "total": 1265, "churned": 328, "rate": 25.9}, {"MonthlyBand": "$60-90", "total": 2386, "churned": 809, "rate": 33.9}, {"MonthlyBand": "$90+", "total": 1739, "churned": 570, "rate": 32.8}], "by_partner": [{"Partner": "No", "total": 3641, "churned": 1200, "rate": 33.0}, {"Partner": "Yes", "total": 3402, "churned": 669, "rate": 19.7}], "by_dependents": [{"Dependents": "No", "total": 4933, "churned": 1543, "rate": 31.3}, {"Dependents": "Yes", "total": 2110, "churned": 326, "rate": 15.5}], "by_paperless": [{"PaperlessBilling": "No", "total": 2872, "churned": 469, "rate": 16.3}, {"PaperlessBilling": "Yes", "total": 4171, "churned": 1400, "rate": 33.6}], "by_techsupport": [{"TechSupport": "No", "total": 3473, "churned": 1446, "rate": 41.6}, {"TechSupport": "No internet service", "total": 1526, "churned": 113, "rate": 7.4}, {"TechSupport": "Yes", "total": 2044, "churned": 310, "rate": 15.2}], "by_security": [{"OnlineSecurity": "No", "total": 3498, "churned": 1461, "rate": 41.8}, {"OnlineSecurity": "No internet service", "total": 1526, "churned": 113, "rate": 7.4}, {"OnlineSecurity": "Yes", "total": 2019, "churned": 295, "rate": 14.6}], "by_streaming": [{"StreamingTV": "No", "total": 2810, "churned": 942, "rate": 33.5}, {"StreamingTV": "No internet service", "total": 1526, "churned": 113, "rate": 7.4}, {"StreamingTV": "Yes", "total": 2707, "churned": 814, "rate": 30.1}], "mc_distribution": {"labels": ["(10, 20]", "(20, 30]", "(30, 40]", "(40, 50]", "(50, 60]", "(60, 70]", "(70, 80]", "(80, 90]", "(90, 100]", "(100, 110]", "(110, 120]"], "retained": [598, 893, 133, 314, 490, 430, 556, 591, 520, 462, 187], "churned": [58, 104, 52, 147, 129, 112, 361, 336, 317, 225, 28]}, "tenure_dist": {"labels": ["(0, 6]", "(6, 12]", "(12, 18]", "(18, 24]", "(24, 30]", "(30, 36]", "(36, 42]", "(42, 48]", "(48, 54]", "(54, 60]", "(60, 66]", "(66, 72]"], "retained": [686, 452, 371, 359, 337, 315, 296, 321, 352, 360, 420, 894], "churned": [784, 253, 177, 117, 94, 86, 83, 62, 68, 52, 43, 50]}, "service_impact": [{"service": "PhoneService", "yes_rate": 26.7, "no_rate": 24.9, "yes_n": 6361, "no_n": 682}, {"service": "MultipleLines", "yes_rate": 28.6, "no_rate": 25.0, "yes_n": 2971, "no_n": 3390}, {"service": "OnlineSecurity", "yes_rate": 14.6, "no_rate": 41.8, "yes_n": 2019, "no_n": 3498}, {"service": "OnlineBackup", "yes_rate": 21.5, "no_rate": 39.9, "yes_n": 2429, "no_n": 3088}, {"service": "DeviceProtection", "yes_rate": 22.5, "no_rate": 39.1, "yes_n": 2422, "no_n": 3095}, {"service": "TechSupport", "yes_rate": 15.2, "no_rate": 41.6, "yes_n": 2044, "no_n": 3473}, {"service": "StreamingTV", "yes_rate": 30.1, "no_rate": 33.5, "yes_n": 2707, "no_n": 2810}, {"service": "StreamingMovies", "yes_rate": 29.9, "no_rate": 33.7, "yes_n": 2732, "no_n": 2785}], "contract_internet": [{"Contract": "Month-to-month", "InternetService": "DSL", "total": 1223, "churned": 394, "rate": 32.2}, {"Contract": "Month-to-month", "InternetService": "Fiber optic", "total": 2128, "churned": 1162, "rate": 54.6}, {"Contract": "Month-to-month", "InternetService": "No", "total": 524, "churned": 99, "rate": 18.9}, {"Contract": "One year", "InternetService": "DSL", "total": 570, "churned": 53, "rate": 9.3}, {"Contract": "One year", "InternetService": "Fiber optic", "total": 539, "churned": 104, "rate": 19.3}, {"Contract": "One year", "InternetService": "No", "total": 364, "churned": 9, "rate": 2.5}, {"Contract": "Two year", "InternetService": "DSL", "total": 628, "churned": 12, "rate": 1.9}, {"Contract": "Two year", "InternetService": "Fiber optic", "total": 429, "churned": 31, "rate": 7.2}, {"Contract": "Two year", "InternetService": "No", "total": 638, "churned": 5, "rate": 0.8}], "revenue_risk": [{"Contract": "Month-to-month", "lost_revenue": 1927182.25}, {"Contract": "One year", "lost_revenue": 674991.2}, {"Contract": "Two year", "lost_revenue": 260753.45}]};
+
+// ── CHART DEFAULTS ──────────────────────────────────────────
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6b6b6b';
+
+const TIP = {
+  backgroundColor: '#0a0a0a',
+  borderColor: 'rgba(245,98,15,.3)',
+  borderWidth: 1,
+  titleColor: '#ffffff',
+  bodyColor: '#aaaaaa',
+  padding: 12, cornerRadius: 4,
+  displayColors: true, boxWidth: 10, boxHeight: 10,
+  titleFont: { weight: '700', size: 12 },
+};
+
+const CHARTS = {};
+function dc(id) { if(CHARTS[id]) { CHARTS[id].destroy(); delete CHARTS[id]; } }
+function go(id) { const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+const fP = v => v.toFixed(1) + '%';
+const fM = v => '$' + (v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1e3 ? (v/1e3).toFixed(1)+'K' : v.toFixed(0));
+const fN = v => (+v).toLocaleString();
+
+// Palette
+const C = {
+  orange: '#f5620f', orangeA: 'rgba(245,98,15,.75)',
+  orange2: '#ff7a2f', orange2A: 'rgba(255,122,47,.75)',
+  orange3: '#ff9550', orange3A: 'rgba(255,149,80,.75)',
+  black: '#111111', blackA: 'rgba(17,17,17,.85)',
+  grey: '#4a4a4a', greyA: 'rgba(74,74,74,.7)',
+  red: '#d93025', redA: 'rgba(217,48,37,.75)',
+  green: '#1a7a4a', greenA: 'rgba(26,122,74,.75)',
+  amber: '#c8790a', amberA: 'rgba(200,121,10,.75)',
+  blue: '#2563eb', blueA: 'rgba(37,99,235,.75)',
+  indigo: '#4f46e5', indigoA: 'rgba(79,70,229,.75)',
+};
+
+function rateColor(r) {
+  if (r > 35) return C.red;
+  if (r > 20) return C.orange;
+  return C.green;
+}
+function rateColorA(r) {
+  if (r > 35) return C.redA;
+  if (r > 20) return C.orangeA;
+  return C.greenA;
+}
+
+const GRID = { color: 'rgba(0,0,0,.05)' };
+const XAXIS = { grid: { display: false }, ticks: { color: '#6b6b6b' } };
+const YAXIS = { grid: GRID, ticks: { color: '#6b6b6b' } };
+
+// ── FILTERS ─────────────────────────────────────────────────
+function initFilters() {
+  function pop(id, vals, all) {
+    const el = document.getElementById(id);
+    el.innerHTML = `<option value="all">${all}</option>`;
+    vals.forEach(v => el.innerHTML += `<option value="${v}">${v}</option>`);
+  }
+  pop('f-contract', D.by_contract.map(r=>r.Contract), 'All Contracts');
+  pop('f-internet', D.by_internet.map(r=>r.InternetService), 'All Internet');
+  pop('f-payment',  D.by_payment.map(r=>r.PaymentMethod), 'All Payments');
+  pop('f-senior',   ['Senior','Non-Senior'], 'All Citizens');
+  pop('f-partner',  ['Yes','No'], 'All');
+}
+function getF() {
+  return {
+    contract: document.getElementById('f-contract').value,
+    internet: document.getElementById('f-internet').value,
+    payment:  document.getElementById('f-payment').value,
+    senior:   document.getElementById('f-senior').value,
+    partner:  document.getElementById('f-partner').value,
+  };
+}
+function resetFilters() {
+  ['f-contract','f-internet','f-payment','f-senior','f-partner'].forEach(id => document.getElementById(id).value='all');
+  applyFilters();
+}
+
+// ── COMPUTE FILTERED TOTALS ──────────────────────────────────
+function computeFiltered() {
+  const f = getF();
+  let ci = D.contract_internet;
+  if (f.contract !== 'all') ci = ci.filter(r => r.Contract === f.contract);
+  if (f.internet !== 'all') ci = ci.filter(r => r.InternetService === f.internet);
+  const total   = ci.reduce((s,r)=>s+r.total,0);
+  const churned = ci.reduce((s,r)=>s+r.churned,0);
+  const byContract = f.internet==='all'
+    ? (f.contract==='all' ? D.by_contract : D.by_contract.filter(r=>r.Contract===f.contract))
+    : ci.reduce((acc,r)=>{ const ex=acc.find(x=>x.Contract===r.Contract); if(ex){ex.total+=r.total;ex.churned+=r.churned;}else acc.push({Contract:r.Contract,total:r.total,churned:r.churned}); return acc; },[]).map(r=>({...r,rate:+(r.churned/r.total*100).toFixed(1)}));
+  const byInternet = f.contract==='all'
+    ? (f.internet==='all' ? D.by_internet : D.by_internet.filter(r=>r.InternetService===f.internet))
+    : ci.reduce((acc,r)=>{ const ex=acc.find(x=>x.InternetService===r.InternetService); if(ex){ex.total+=r.total;ex.churned+=r.churned;}else acc.push({InternetService:r.InternetService,total:r.total,churned:r.churned}); return acc; },[]).map(r=>({...r,rate:+(r.churned/r.total*100).toFixed(1)}));
+  return { total, churned, retained:total-churned, churnRate:total>0?churned/total*100:0, byContract, byInternet };
+}
+
+// ── MAIN RENDER ──────────────────────────────────────────────
+function applyFilters() {
+  const f = getF();
+  const fl = computeFiltered();
+  document.getElementById('sb-cv').textContent = f.contract==='all'?'All Contracts':f.contract;
+  document.getElementById('sb-iv').textContent = f.internet==='all'?'All Internet':f.internet;
+  document.getElementById('sb-pv').textContent = f.payment==='all'?'All Payments':f.payment;
+  document.getElementById('fmeta').textContent = `${fN(fl.total)} customers · ${fN(fl.churned)} churned (${fP(fl.churnRate)})`;
+  document.getElementById('seg-count-badge').textContent = fN(fl.total) + ' Customers';
+
+  renderKPIs(fl);
+  renderContract(fl.byContract);
+  renderDonut(fl);
+  renderInternet(fl.byInternet);
+  renderPayment(f.payment);
+  renderSenior(f.senior);
+  renderTenureRate();
+  renderMonthlyBand();
+  renderTenureDist();
+  renderMCDist();
+  renderServices();
+  renderRiskRows();
+  renderPartner(f.partner);
+  renderDependents();
+  renderPaperless();
+  renderRevRisk();
+  renderContractInternet(f.contract, f.internet);
+}
+
+// ── KPIs ─────────────────────────────────────────────────────
+function renderKPIs(fl) {
+  document.getElementById('kn-rate').textContent     = fP(fl.churnRate);
+  document.getElementById('ks-rate').textContent     = fN(fl.churned) + ' customers lost';
+  document.getElementById('kd-rate').textContent     = fl.churnRate>30?'Critical':fl.churnRate>20?'Warning':'Healthy';
+  document.getElementById('kd-rate').className       = 'kpi-delta ' + (fl.churnRate>30?'bad':fl.churnRate>20?'warn':'good');
+  document.getElementById('kn-churned').textContent  = fN(fl.churned);
+  document.getElementById('ks-churned').textContent  = 'of ' + fN(fl.total) + ' customers';
+  document.getElementById('kn-retained').textContent = fN(fl.retained);
+  document.getElementById('ks-retained').textContent = fP(fl.total>0?fl.retained/fl.total*100:0) + ' retention rate';
+  document.getElementById('kn-monthly').textContent  = '$' + D.kpi.avg_monthly.toFixed(2);
+  document.getElementById('kn-tenure').textContent   = D.kpi.avg_tenure.toFixed(1) + ' mo';
+}
+
+// ── CHART BUILDERS ───────────────────────────────────────────
+function barOpts(cbLabel, max) {
+  return {
+    responsive:true, maintainAspectRatio:true,
+    plugins:{ legend:{display:false}, tooltip:{...TIP, callbacks:{label:cbLabel}} },
+    scales:{ x:XAXIS, y:{...YAXIS, ...(max?{max}:{}), ticks:{...YAXIS.ticks, callback:v=>fP(v)}} }
+  };
+}
+
+function renderContract(data) {
+  dc('contract');
+  const ctx=document.getElementById('ch-contract'); if(!ctx||!data.length)return;
+  CHARTS['contract']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.map(r=>r.Contract),datasets:[{
+      label:'Churn Rate %',data:data.map(r=>r.rate),
+      backgroundColor:data.map(r=>rateColorA(r.rate)),
+      borderColor:data.map(r=>rateColor(r.rate)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:barOpts(c=>` Churn: ${fP(c.parsed.y)} — ${fN(data[c.dataIndex].churned)} lost of ${fN(data[c.dataIndex].total)}`,55)
+  });
+}
+
+function renderDonut(fl) {
+  dc('donut');
+  const ctx=document.getElementById('ch-donut'); if(!ctx)return;
+  CHARTS['donut']=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:['Retained','Churned'],datasets:[{
+      data:[fl.retained,fl.churned],
+      backgroundColor:[C.greenA, C.orangeA],
+      borderColor:[C.green,C.orange],borderWidth:2,hoverOffset:6
+    }]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'68%',
+      plugins:{legend:{position:'bottom',labels:{color:'#6b6b6b',padding:14}},
+      tooltip:{...TIP,callbacks:{label:c=>` ${c.label}: ${fN(c.parsed)} (${fP(c.parsed/fl.total*100)})`}}}}
+  });
+}
+
+function renderInternet(data) {
+  dc('internet');
+  const ctx=document.getElementById('ch-internet'); if(!ctx||!data.length)return;
+  CHARTS['internet']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.map(r=>r.InternetService),datasets:[{
+      label:'Churn %',data:data.map(r=>r.rate),
+      backgroundColor:data.map(r=>rateColorA(r.rate)),
+      borderColor:data.map(r=>rateColor(r.rate)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:barOpts(c=>` ${fP(c.parsed.y)} churn`)
+  });
+}
+
+function renderPayment(filter) {
+  dc('payment');
+  const ctx=document.getElementById('ch-payment'); if(!ctx)return;
+  const short={'Bank transfer (automatic)':'Bank Transfer','Credit card (automatic)':'Credit Card','Electronic check':'Elec. Check','Mailed check':'Mailed Check'};
+  const data = filter==='all' ? D.by_payment : D.by_payment.filter(r=>r.PaymentMethod===filter);
+  if(!data.length)return;
+  CHARTS['payment']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.map(r=>short[r.PaymentMethod]||r.PaymentMethod),datasets:[{
+      label:'Churn %',data:data.map(r=>r.rate),
+      backgroundColor:data.map(r=>rateColorA(r.rate)),
+      borderColor:data.map(r=>rateColor(r.rate)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:{...barOpts(c=>` ${fP(c.parsed.y)} churn`), scales:{x:{...XAXIS,ticks:{color:'#6b6b6b',font:{size:9.5}}},y:{...YAXIS,ticks:{...YAXIS.ticks,callback:v=>fP(v)}}}}
+  });
+}
+
+function renderSenior(filter) {
+  dc('senior');
+  const ctx=document.getElementById('ch-senior'); if(!ctx)return;
+  const data = filter==='all' ? D.by_senior : D.by_senior.filter(r=>r.SeniorCitizen===filter);
+  if(!data.length)return;
+  CHARTS['senior']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.map(r=>r.SeniorCitizen),datasets:[{
+      label:'Churn %',data:data.map(r=>r.rate),
+      backgroundColor:data.map(r=>rateColorA(r.rate)),
+      borderColor:data.map(r=>rateColor(r.rate)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:barOpts(c=>` ${fP(c.parsed.y)} — ${fN(data[c.dataIndex].churned)} of ${fN(data[c.dataIndex].total)}`,50)
+  });
+}
+
+function renderTenureRate() {
+  dc('tenure-rate');
+  const ctx=document.getElementById('ch-tenure-rate'); if(!ctx)return;
+  const d=D.by_tenure;
+  CHARTS['tenure-rate']=new Chart(ctx,{
+    type:'line',
+    data:{labels:d.map(r=>r.TenureBand),datasets:[{
+      label:'Churn Rate %',data:d.map(r=>r.rate),
+      borderColor:C.orange,backgroundColor:'rgba(245,98,15,.06)',fill:true,
+      tension:.3,pointRadius:6,pointHoverRadius:9,
+      pointBackgroundColor:d.map(r=>rateColor(r.rate)),
+      pointBorderColor:'#fff',pointBorderWidth:2
+    }]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` ${fP(c.parsed.y)} — ${fN(d[c.dataIndex].churned)} of ${fN(d[c.dataIndex].total)}`}}},
+      scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{color:'#6b6b6b'}},y:{grid:GRID,ticks:{color:'#6b6b6b',callback:v=>fP(v)}}}}
+  });
+}
+
+function renderMonthlyBand() {
+  dc('monthly-band');
+  const ctx=document.getElementById('ch-monthly-band'); if(!ctx)return;
+  const d=D.by_monthly_band;
+  CHARTS['monthly-band']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:d.map(r=>r.MonthlyBand),datasets:[{
+      label:'Churn %',data:d.map(r=>r.rate),
+      backgroundColor:d.map(r=>rateColorA(r.rate)),
+      borderColor:d.map(r=>rateColor(r.rate)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:barOpts(c=>` ${fP(c.parsed.y)} churn rate`)
+  });
+}
+
+function stackedBar(ctx, labels, retained, churned) {
+  return new Chart(ctx, {
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Retained',data:retained,backgroundColor:C.greenA,borderColor:C.green,borderWidth:1,borderRadius:3,borderSkipped:false,stack:'s'},
+      {label:'Churned', data:churned, backgroundColor:C.orangeA,borderColor:C.orange,borderWidth:1,borderRadius:3,borderSkipped:false,stack:'s'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{position:'top',align:'end',labels:{color:'#6b6b6b',font:{size:10.5}}},tooltip:{...TIP}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#6b6b6b',font:{size:9},maxRotation:40}},
+              y:{stacked:true,grid:GRID,ticks:{color:'#6b6b6b'}}}}
+  });
+}
+
+function renderTenureDist() {
+  dc('tenure-dist');
+  const ctx=document.getElementById('ch-tenure-dist'); if(!ctx)return;
+  const d=D.tenure_dist;
+  CHARTS['tenure-dist']=stackedBar(ctx,d.labels,d.retained,d.churned);
+}
+function renderMCDist() {
+  dc('mc-dist');
+  const ctx=document.getElementById('ch-mc-dist'); if(!ctx)return;
+  const d=D.mc_distribution;
+  CHARTS['mc-dist']=stackedBar(ctx,d.labels,d.retained,d.churned);
+}
+
+function renderServices() {
+  dc('services');
+  const ctx=document.getElementById('ch-services'); if(!ctx)return;
+  const d=D.service_impact;
+  const labels=d.map(r=>r.service.replace(/([A-Z])/g,' $1').trim());
+  CHARTS['services']=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'With Service',data:d.map(r=>r.yes_rate),backgroundColor:C.blueA,borderColor:C.blue,borderWidth:1,borderRadius:4,borderSkipped:false},
+      {label:'Without Service',data:d.map(r=>r.no_rate),backgroundColor:C.orangeA,borderColor:C.orange,borderWidth:1,borderRadius:4,borderSkipped:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{position:'top',align:'end',labels:{color:'#6b6b6b',font:{size:10.5}}},
+        tooltip:{...TIP,callbacks:{label:c=>` ${c.dataset.label}: ${fP(c.parsed.y)}`}}},
+      scales:{x:{grid:{display:false},ticks:{color:'#6b6b6b',font:{size:9.5},maxRotation:30}},
+              y:{grid:GRID,ticks:{color:'#6b6b6b',callback:v=>fP(v)}}}}
+  });
+}
+
+function renderRiskRows() {
+  const el=document.getElementById('risk-rows'); if(!el)return;
+  const segs=[
+    {l:'M2M + Fiber optic',r:54.6,n:2128},{l:'Electronic check',r:45.3,n:2365},
+    {l:'0–12 month tenure',r:47.7,n:2175},{l:'Month-to-month',r:42.7,n:3875},
+    {l:'Senior citizens',r:41.7,n:1142},{l:'No Online Security',r:41.8,n:3498},
+    {l:'No Tech Support',r:41.6,n:3473},{l:'Fiber optic internet',r:41.9,n:3096},
+    {l:'No Partner',r:33.0,n:3641},{l:'Paperless Billing',r:33.6,n:4171},
+  ].sort((a,b)=>b.r-a.r);
+  el.innerHTML=segs.map(s=>{
+    const clr=s.r>40?C.orange:s.r>30?C.amber:C.green;
+    return `<div class="risk-row">
+      <span class="risk-label">${s.l}</span>
+      <div class="risk-track"><div class="risk-fill" style="width:${s.r}%;background:${clr}"></div></div>
+      <span class="risk-pct" style="color:${clr}">${fP(s.r)}</span>
+      <span class="risk-n">${fN(s.n)}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderSimpleBar(canvasId, chartId, data, labelFn, rateFn, cbFn, maxY) {
+  dc(chartId);
+  const ctx=document.getElementById(canvasId); if(!ctx||!data.length)return;
+  const rates=data.map(rateFn);
+  CHARTS[chartId]=new Chart(ctx,{
+    type:'bar',
+    data:{labels:data.map(labelFn),datasets:[{
+      label:'Churn %',data:rates,
+      backgroundColor:rates.map(r=>rateColorA(r)),
+      borderColor:rates.map(r=>rateColor(r)),
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:cbFn}}},
+      scales:{x:XAXIS,y:{...YAXIS,max:maxY||undefined,ticks:{...YAXIS.ticks,callback:v=>fP(v)}}}}
+  });
+}
+
+function renderPartner(filter) {
+  const data=filter==='all'?D.by_partner:D.by_partner.filter(r=>r.Partner===filter);
+  renderSimpleBar('ch-partner','partner',data,r=>r.Partner==='Yes'?'Has Partner':'No Partner',r=>r.rate,c=>` ${fP(c.parsed.y)} — ${fN(data[c.dataIndex].churned)} of ${fN(data[c.dataIndex].total)}`,40);
+}
+function renderDependents() {
+  renderSimpleBar('ch-dependents','dependents',D.by_dependents,r=>r.Dependents==='Yes'?'Has Dependents':'No Dependents',r=>r.rate,c=>` ${fP(c.parsed.y)} churn rate`,40);
+}
+function renderPaperless() {
+  renderSimpleBar('ch-paperless','paperless',D.by_paperless,r=>r.PaperlessBilling==='Yes'?'Paperless':'Paper Billing',r=>r.rate,c=>` ${fP(c.parsed.y)} churn rate`,40);
+}
+
+function renderRevRisk() {
+  dc('rev-risk');
+  const ctx=document.getElementById('ch-rev-risk'); if(!ctx)return;
+  const d=D.revenue_risk;
+  const colors=[C.orangeA,C.amberA,C.greenA];
+  const borders=[C.orange,C.amber,C.green];
+  CHARTS['rev-risk']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:d.map(r=>r.Contract),datasets:[{
+      label:'Revenue Lost',data:d.map(r=>r.lost_revenue),
+      backgroundColor:colors,borderColor:borders,
+      borderWidth:2,borderRadius:4,borderSkipped:false
+    }]},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{display:false},tooltip:{...TIP,callbacks:{label:c=>` Lost: ${fM(c.parsed.y)}`}}},
+      scales:{x:XAXIS,y:{...YAXIS,ticks:{...YAXIS.ticks,callback:v=>fM(v)}}}}
+  });
+}
+
+function renderContractInternet(fC, fI) {
+  dc('contract-internet');
+  const ctx=document.getElementById('ch-contract-internet'); if(!ctx)return;
+  let d=D.contract_internet;
+  if(fC!=='all') d=d.filter(r=>r.Contract===fC);
+  if(fI!=='all') d=d.filter(r=>r.InternetService===fI);
+  const contracts=[...new Set(d.map(r=>r.Contract))];
+  const internets=[...new Set(d.map(r=>r.InternetService))];
+  const ic={'DSL':[C.blueA,C.blue],'Fiber optic':[C.orangeA,C.orange],'No':[C.greenA,C.green]};
+  CHARTS['contract-internet']=new Chart(ctx,{
+    type:'bar',
+    data:{labels:contracts,datasets:internets.map(inet=>{
+      const [bg,bc]=ic[inet]||[C.amberA,C.amber];
+      return{label:inet,data:contracts.map(c=>{const r=d.find(x=>x.Contract===c&&x.InternetService===inet);return r?r.rate:0;}),
+        backgroundColor:bg,borderColor:bc,borderWidth:2,borderRadius:4,borderSkipped:false};
+    })},
+    options:{responsive:true,maintainAspectRatio:true,
+      plugins:{legend:{position:'top',align:'end',labels:{color:'#6b6b6b',font:{size:10.5}}},
+        tooltip:{...TIP,callbacks:{label:c=>` ${c.dataset.label}: ${fP(c.parsed.y)}`}}},
+      scales:{x:XAXIS,y:{...YAXIS,max:60,ticks:{...YAXIS.ticks,callback:v=>fP(v)}}}}
+  });
+}
+
+// ── BOOT ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  initFilters();
+  applyFilters();
+  setTimeout(() => document.getElementById('loading').classList.add('gone'), 1400);
+});
+</script>
+</body>
+</html>
